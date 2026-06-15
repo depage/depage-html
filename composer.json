@@ -9,7 +9,8 @@
     ],
     "require": {
         "depage/formatters": "dev-master",
-        "php": " >= 5.3"
+        "php": " >= 8.0",
+        "symfony/polyfill-php84": "^1.38"
     },
     "autoload": {
         "psr-4": { "Depage\\Html\\": "" }

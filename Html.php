@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @file    framework/html/html.php
  *
@@ -15,7 +16,8 @@
 
 namespace Depage\Html;
 
-class Html {
+class Html
+{
     public $args;
     private $param = null;
     private $template;
@@ -26,7 +28,7 @@ class Html {
     public $clean = false;
 
     // {{{ substitutes
-    protected static $substitutes = array(
+    protected static $substitutes = [
         // Latin
         'À' => 'A', 'Á' => 'A', 'Â' => 'A', 'Ã' => 'A', 'Ä' => 'AE', 'Å' => 'A', 'Æ' => 'AE', 'Ç' => 'C',
         'È' => 'E', 'É' => 'E', 'Ê' => 'E', 'Ë' => 'E', 'Ì' => 'I', 'Í' => 'I', 'Î' => 'I', 'Ï' => 'I',
@@ -95,7 +97,7 @@ class Html {
         'Š' => 'S', 'Ū' => 'u', 'Ž' => 'Z',
         'ā' => 'a', 'č' => 'c', 'ē' => 'e', 'ģ' => 'g', 'ī' => 'i', 'ķ' => 'k', 'ļ' => 'l', 'ņ' => 'n',
         'š' => 's', 'ū' => 'u', 'ž' => 'z',
-    );
+    ];
     // }}}
 
     // {{{ __construct()
@@ -106,7 +108,8 @@ class Html {
      * @param $args (array) arguments which can be used in template file
      * @param $param (array) params how to use template
      */
-    public function __construct($template, $args = array(), $param = null) {
+    public function __construct($template, $args = [], $param = null)
+    {
         if (is_array($template)) {
             // allow template to be empty -> pull args and parameters up
             $this->template = null;
@@ -128,7 +131,8 @@ class Html {
     /**
      * gives the options to child-templates
      */
-    public function setHtmlOptions($param) {
+    public function setHtmlOptions($param)
+    {
         $this->param = $param;
         $this->templatePath = $param['template_path'] ?? "";
         $this->clean = $param['clean'] ?? false;
@@ -139,7 +143,7 @@ class Html {
                 if ($arg->param === null) {
                     $arg->setHtmlOptions($param);
                 }
-            } else if (is_array($arg)) {
+            } elseif (is_array($arg)) {
                 // set to parent params to params for subarray if not set
                 foreach ($arg as $a) {
                     if (is_object($a) && get_class($a) == "Depage\Html\Html") {
@@ -172,7 +176,8 @@ class Html {
      *
      * @return value of parameter
      */
-    public function __get($name) {
+    public function __get($name)
+    {
         if (isset($this->args[$name])) {
             return $this->args[$name];
         } else {
@@ -190,7 +195,8 @@ class Html {
      *
      * @return void
      */
-    public function __set($name, $value) {
+    public function __set($name, $value)
+    {
         $this->args[$name] = $value;
     }
     // }}}
@@ -202,7 +208,8 @@ class Html {
      *
      * @return bool
      */
-    public function __isset($name) {
+    public function __isset($name)
+    {
         return isset($this->args[$name]);
     }
     // }}}
@@ -212,7 +219,8 @@ class Html {
      *
      * @return
      */
-    public function __toString() {
+    public function __toString()
+    {
         $html = "";
 
         ob_start();
@@ -223,11 +231,11 @@ class Html {
             } else {
                 if (isset($this->content)) {
                     $contents[] = $this->content;
-                } else if (is_array($this->args)) {
+                } elseif (is_array($this->args)) {
                     $contents = $this->args;
                 }
 
-                foreach($contents as $c) {
+                foreach ($contents as $c) {
                     self::e($c);
                 }
             }
@@ -246,7 +254,8 @@ class Html {
      *
      * @return output
      */
-    public function clean($html) {
+    public function clean($html)
+    {
         if ($this->clean) {
             $cleaner = new \Depage\Html\Cleaner();
             $html = $cleaner->clean($html);
@@ -260,7 +269,8 @@ class Html {
     /**
      * outputs base for refs
      */
-    static function base() {
+    public static function base()
+    {
         echo(DEPAGE_BASE);
     }
     // }}}
@@ -268,7 +278,8 @@ class Html {
     /**
      * includes javascript files into html
      */
-    public function includeJs($name, $files = array(), $attr = "") {
+    public function includeJs($name, $files = [], $attr = "")
+    {
         // get file-dependencies that are required from javascript header
         $files = $this->includeJsGetDependencies($files);
         $useCached = false;
@@ -276,16 +287,16 @@ class Html {
         if ($this->param['env'] === "production") {
             // production environement
             $mtimes = $this->getFileModTimes($files);
-            $identifier = "{$name}_" . sha1(serialize(array($files, $mtimes))) . ".js";
+            $identifier = "{$name}_" . sha1(serialize([$files, $mtimes])) . ".js";
             $useCached = true;
 
             // get cache instance
             $src = false;
-            $jsmin = \Depage\JsMin\JsMin::factory(array(
+            $jsmin = \Depage\JsMin\JsMin::factory([
                 'extension' => isset($this->param['jsmin']->extension) ? $this->param['jsmin']->extension : "",
                 'jar' => isset($this->param['jsmin']->jar) ? $this->param['jsmin']->jar : "",
                 'java' => isset($this->param['jsmin']->java) ? $this->param['jsmin']->java : "",
-            ));
+            ]);
             try {
                 $src = $jsmin->minifyFiles($name, $files);
             } catch (\Depage\JsMin\Exceptions\JsminException $e) {
@@ -300,12 +311,12 @@ class Html {
         }
         if ($useCached) {
             $cache = \Depage\Cache\Cache::factory("js");
-            $d = date ("YmdHis", $cache->age($identifier));
+            $d = date("YmdHis", $cache->age($identifier));
             echo("<script src=\"" . $cache->getUrl($identifier) . "?$d\" $attr></script>\n");
         } else {
             // development environement
             foreach ($files as $file) {
-                $d = date ("YmdHis", filemtime($file));
+                $d = date("YmdHis", filemtime($file));
                 echo("<script src=\"$file?$d\" $attr></script>\n");
             }
         }
@@ -315,11 +326,12 @@ class Html {
     /**
      * gets dependencies from filename
      */
-    protected function includeJsGetDependencies($files = array()) {
-        $all_files = array();
+    protected function includeJsGetDependencies($files = [])
+    {
+        $all_files = [];
         $max_test_lines = 10; // maximum lines to test without a match
 
-        foreach($files as $file) {
+        foreach ($files as $file) {
             if (strpos($file, "http://") !== 0 && file_exists($file)) {
                 $fh = @fopen($file, "r");
                 $n = 0;
@@ -330,7 +342,7 @@ class Html {
                             // add required files to included files
                             if (!in_array($matches[1], $all_files)) {
                                 // check for subdependecies
-                                $sub_files = $this->includeJsGetDependencies(array($matches[1]));
+                                $sub_files = $this->includeJsGetDependencies([$matches[1]]);
                                 $all_files = array_merge($all_files, $sub_files);
 
                                 $all_files[] = $matches[1];
@@ -360,7 +372,8 @@ class Html {
     /**
      * includes css files into html
      */
-    public function includeCss($name, $files = array(), $for = "", $inline = false) {
+    public function includeCss($name, $files = [], $for = "", $inline = false)
+    {
         if ($for != "") {
             $media = "media=\"$for\"";
         } else {
@@ -370,14 +383,14 @@ class Html {
         // development environement
         if (!$inline) {
             foreach ($files as $file) {
-                $d = date ("YmdHis", filemtime($file));
+                $d = date("YmdHis", filemtime($file));
                 echo("<link rel=\"stylesheet\" type=\"text/css\" $media href=\"$file?$d\">\n");
             }
         } else {
             echo("<style type=\"text/css\" $media>\n");
-                foreach ($files as $file) {
-                    readfile($file);
-                }
+            foreach ($files as $file) {
+                readfile($file);
+            }
             echo("</style>\n");
         }
     }
@@ -388,8 +401,9 @@ class Html {
      *
      * @param $files array of filenames
      **/
-    protected function getFileModTimes($files) {
-        $mtimes = array();
+    protected function getFileModTimes($files)
+    {
+        $mtimes = [];
         foreach ($files as $i => $file) {
             $mtimes[$i] = filemtime($file);
         }
@@ -406,7 +420,8 @@ class Html {
      *
      * @return  void
      */
-    static function t($text = "", $linebreaks = false) {
+    public static function t($text = "", $linebreaks = false)
+    {
         if ($linebreaks) {
             $lines = explode("\n", $text);
             foreach ($lines as $line) {
@@ -426,7 +441,8 @@ class Html {
      *
      * @return  void
      */
-    static function sp($text = "", ...$params) {
+    public static function sp($text = "", ...$params)
+    {
         self::t(sprintf($text, ...$params));
     }
     // }}}
@@ -438,7 +454,8 @@ class Html {
      *
      * @return  void
      */
-    static function e($param = "") {
+    public static function e($param = "")
+    {
         if (is_array($param)) {
             foreach ($param as $p) {
                 self::e($p);
@@ -463,7 +480,8 @@ class Html {
      *
      * @return  void
      */
-    static function a($link, $protocol = null, $locale = null) {
+    public static function a($link, $protocol = null, $locale = null)
+    {
         self::t(self::link($link, $protocol, $locale));
     }
     // }}}
@@ -474,13 +492,13 @@ class Html {
      * @param mixed $name, $value
      * @return void
      **/
-    static function attr($name, $value = "")
+    public static function attr($name, $value = "")
     {
         if (is_array($name)) {
-            foreach($name as $attr => $val) {
+            foreach ($name as $attr => $val) {
                 self::attr($attr, $val);
             }
-        } else if (!empty($value) || is_numeric($value)) {
+        } elseif (!empty($value) || is_numeric($value)) {
             echo(" $name=\"");
             echo(trim(htmlspecialchars($value, \ENT_COMPAT, 'UTF-8')));
             echo("\"");
@@ -495,7 +513,8 @@ class Html {
      *
      * @return  (string) escaped string
      */
-    static function hash($text = "") {
+    public static function hash($text = "")
+    {
         return htmlspecialchars(self::getEscapedUrl($text));
     }
     // }}}
@@ -510,19 +529,23 @@ class Html {
      *
      * @return  url
      */
-    static function link($link, $protocol = null, $locale = null) {
+    public static function link($link, $protocol = null, $locale = null)
+    {
         return new Link($link, $protocol, $locale);
     }
     // }}}
 
     // {{{ truncate()
-    static function truncate($string, $max = 50, $rep = "") {
-        if (strlen($string) <= $max) {
+    public static function truncate($string, $max = 50, $rep = "")
+    {
+        $string = mb_trim($string);
+
+        if (mb_strlen($string) <= $max) {
             $rep = "";
         }
-        $leave = $max - strlen($rep);
+        $leave = $max - mb_strlen($rep);
 
-        return trim(substr_replace($string, "", $leave)) . $rep;
+        return mb_trim(mb_substr($string, 0, $leave)) . $rep;
     }
     // }}}
     // {{{ textContent()
@@ -540,7 +563,7 @@ class Html {
         $t = str_replace("</p>", "\n</p>", $t);
         $t = strip_tags($t);
 
-        return trim(html_entity_decode($t));
+        return mb_trim(html_entity_decode($t));
     }
     // }}}
     // {{{ isEmpty()
@@ -564,7 +587,8 @@ class Html {
      *
      * @todo move into Depage\Formatters Namespace
      */
-    static function formatDate($date, $date_format = \IntlDateFormatter::LONG, $time_format = \IntlDateFormatter::SHORT, $pattern = null) {
+    public static function formatDate($date, $date_format = \IntlDateFormatter::LONG, $time_format = \IntlDateFormatter::SHORT, $pattern = null)
+    {
         if (!is_integer($date_format)) {
             $pattern = $date_format;
             $date_format = \IntlDateFormatter::LONG;
@@ -574,7 +598,7 @@ class Html {
 
         if ($date instanceof \DateTime) {
             $timestamp = $date->getTimestamp();
-        } else if (is_string($date)) {
+        } elseif (is_string($date)) {
             $timestamp = strtotime($date);
         } else {
             $timestamp = $date;
@@ -591,11 +615,12 @@ class Html {
      *
      * @todo move into Depage\Formatters Namespace
      */
-    static function formatDateNatural($date, $addTime = false) {
+    public static function formatDateNatural($date, $addTime = false)
+    {
         $fmt = new \Depage\Formatters\DateNatural();
         if ($date instanceof \DateTime) {
             $timestamp = $date->getTimestamp();
-        } else if (is_string($date)) {
+        } elseif (is_string($date)) {
             $timestamp = strtotime($date);
         } else {
             $timestamp = $date;
@@ -608,7 +633,8 @@ class Html {
     /*
      * @todo move into Depage\Formatters Namespace
      */
-    static function formatNumber($number, $format = \NumberFormatter::DECIMAL) {
+    public static function formatNumber($number, $format = \NumberFormatter::DECIMAL)
+    {
         // there is not getlocale, so use setlocale with null
         $current_locale = setlocale(LC_ALL, null);
         $fmt = new \NumberFormatter($current_locale, $format);
@@ -624,7 +650,7 @@ class Html {
      * @param mixed $locale, $dateFormat, $timeFormat, $pattern
      * @return void
      **/
-    static function getDateFormatter($dateFormat, $timeFormat, $pattern)
+    public static function getDateFormatter($dateFormat, $timeFormat, $pattern)
     {
         // there is not getlocale, so use setlocale with null
         $locale = setlocale(LC_ALL, null);
@@ -642,7 +668,8 @@ class Html {
     // }}}
 
     // {{{ getEscapedUrl()
-    public static function getEscapedUrl($text, $repl = "-", $limit = -1) {
+    public static function getEscapedUrl($text, $repl = "-", $limit = -1)
+    {
         $origText = $text;
         $qRepl = preg_quote($repl);
 
