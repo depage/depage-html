@@ -277,44 +277,22 @@ class Html
     // {{{ includeJs()
     /**
      * includes javascript files into html
+     *
+     * the files are cached under a name derived from their modification
+     * times, so a changed file invalidates the cache automatically.
      */
     public function includeJs($name, $files = [], $attr = "")
     {
         // get file-dependencies that are required from javascript header
         $files = $this->includeJsGetDependencies($files);
-        $useCached = false;
+        $mtimes = $this->getFileModTimes($files);
+        $identifier = "{$name}_" . sha1(serialize([$files, $mtimes])) . ".js";
 
-        if ($this->param['env'] === "production") {
-            // production environement
-            $mtimes = $this->getFileModTimes($files);
-            $identifier = "{$name}_" . sha1(serialize([$files, $mtimes])) . ".js";
-            $useCached = true;
-
-            // get cache instance
-            $src = false;
-            $jsmin = \Depage\JsMin\JsMin::factory([
-                'extension' => isset($this->param['jsmin']->extension) ? $this->param['jsmin']->extension : "",
-                'jar' => isset($this->param['jsmin']->jar) ? $this->param['jsmin']->jar : "",
-                'java' => isset($this->param['jsmin']->java) ? $this->param['jsmin']->java : "",
-            ]);
-            try {
-                $src = $jsmin->minifyFiles($name, $files);
-            } catch (\Depage\JsMin\Exceptions\JsminException $e) {
-                $log = new \Depage\Log\Log();
-                $log->log("closure compiler: " . $e->getMessage());
-                $src = false;
-            }
-            if ($src === false) {
-                // could not minify -> use unminified version
-                $useCached = false;
-            }
-        }
-        if ($useCached) {
-            $cache = \Depage\Cache\Cache::factory("js");
+        if ($cache = \Depage\Cache\Cache::factory("js")) {
             $d = date("YmdHis", $cache->age($identifier));
             echo("<script src=\"" . $cache->getUrl($identifier) . "?$d\" $attr></script>\n");
         } else {
-            // development environement
+            // no cache available -> reference the files directly
             foreach ($files as $file) {
                 $d = date("YmdHis", filemtime($file));
                 echo("<script src=\"$file?$d\" $attr></script>\n");
