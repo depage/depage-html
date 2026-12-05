@@ -585,40 +585,24 @@ class Html
      * @param   $date (DateTime | int) either a DateTime object or an integer timestamp
      * @return  string
      *
-     * @todo move into Depage\Formatters Namespace
+     * @deprecated moved to Depage\Formatters\Format::formatDate(); kept as a thin delegate for backward compatibility
      */
     public static function formatDate($date, $date_format = \IntlDateFormatter::LONG, $time_format = \IntlDateFormatter::SHORT, $pattern = null)
     {
-        if (!is_integer($date_format)) {
-            $pattern = $date_format;
-            $date_format = \IntlDateFormatter::LONG;
-        }
-
-        $fmt = self::getDateFormatter($date_format, $time_format, $pattern);
-
-        if ($date instanceof \DateTime) {
-            $timestamp = $date->getTimestamp();
-        } elseif (is_string($date)) {
-            $timestamp = strtotime($date);
-        } else {
-            $timestamp = $date;
-        }
-
-        return $fmt->format($timestamp);
+        return \Depage\Formatters\Format::formatDate($date, $date_format, $time_format, $pattern);
     }
     // }}}
     // {{{ formatDateNatural()
     /**
      * formats date parameter based on current locale
-     * @param   $date (DateTime | int) either a DateTime object or an integer timestamp
+     * @param   $date (DateTime | int | string) either a DateTime object, an integer timestamp or a date string
      * @return  string
      *
-     * @todo move into Depage\Formatters Namespace
+     * @deprecated moved to Depage\Formatters\DateNatural; kept as a thin delegate for backward compatibility
      */
     public static function formatDateNatural($date, $addTime = false)
     {
-        $fmt = new \Depage\Formatters\DateNatural();
-        if ($date instanceof \DateTime) {
+        if ($date instanceof \DateTimeInterface) {
             $timestamp = $date->getTimestamp();
         } elseif (is_string($date)) {
             $timestamp = strtotime($date);
@@ -626,20 +610,16 @@ class Html
             $timestamp = $date;
         }
 
-        return $fmt->format($timestamp, $addTime);
+        return (new \Depage\Formatters\DateNatural())->format($timestamp, $addTime);
     }
     // }}}
     // {{{ formatNumber()
-    /*
-     * @todo move into Depage\Formatters Namespace
+    /**
+     * @deprecated moved to Depage\Formatters\Format::formatNumber(); kept as a thin delegate for backward compatibility
      */
     public static function formatNumber($number, $format = \NumberFormatter::DECIMAL)
     {
-        // there is not getlocale, so use setlocale with null
-        $current_locale = setlocale(LC_ALL, null);
-        $fmt = new \NumberFormatter($current_locale, $format);
-
-        return $fmt->format($number);
+        return \Depage\Formatters\Format::formatNumber($number, $format);
     }
     // }}}
 
@@ -649,21 +629,12 @@ class Html
      *
      * @param mixed $locale, $dateFormat, $timeFormat, $pattern
      * @return void
+     *
+     * @deprecated moved to Depage\Formatters\Format::getDateFormatter(); kept as a thin delegate for backward compatibility
      **/
     public static function getDateFormatter($dateFormat, $timeFormat, $pattern)
     {
-        // there is not getlocale, so use setlocale with null
-        $locale = setlocale(LC_ALL, null);
-        $hash = "$dateFormat#$timeFormat#$pattern";
-
-        static $fmts = [];
-
-        if (!isset($fmts[$hash])) {
-            $fmts[$hash] = new \IntlDateFormatter($locale, $dateFormat, $timeFormat, null, null, $pattern);
-        }
-
-
-        return $fmts[$hash];
+        return \Depage\Formatters\Format::getDateFormatter($dateFormat, $timeFormat, $pattern);
     }
     // }}}
 
