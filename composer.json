@@ -31,6 +31,9 @@
             "Depage\\Html\\": ""
         }
     },
+    "suggest": {
+        "depage/cache": "Bundles the javascript of includeJs() under a name derived from the modification times of the files"
+    },
     "support": {
         "email": "info@depage.net",
         "source": "https://github.com/depage/depage-html",
