@@ -12,8 +12,13 @@
         "php": " >= 8.0",
         "symfony/polyfill-php84": "^1.38"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^12.5"
+    },
     "autoload": {
-        "psr-4": { "Depage\\Html\\": "" }
+        "psr-4": {
+            "Depage\\Html\\": ""
+        }
     },
     "support": {
         "email": "info@depage.net",
