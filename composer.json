@@ -14,6 +14,7 @@
     },
 
     "require": {
+        "ext-mbstring": "*",
         "depage/formatters": "dev-master",
         "php": ">=8.3",
         "symfony/polyfill-php84": "^1.38"
