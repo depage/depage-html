@@ -189,6 +189,69 @@ class HtmlTest extends TestCase
         $this->assertSame("", $this->capture(fn () => \Depage\Html\Html::e(null)));
     }
     // }}}
+
+    // {{{ testIncludeJsWithoutCache()
+    /**
+     * @brief testIncludeJsWithoutCache
+     *
+     * includeJs() references \Depage\Cache\Cache, which is not a dependency
+     * of this package. The call was made unguarded, so an application
+     * without depage/cache died with "Class not found" instead of getting
+     * the plain file references the method documents.
+     *
+     * @return  void
+     */
+    public function testIncludeJsWithoutCache()
+    {
+        if (class_exists('\Depage\Cache\Cache')) {
+            $this->markTestSkipped('depage/cache is installed');
+        }
+
+        $file = tempnam(sys_get_temp_dir(), 'depage-includejs') . '.js';
+        file_put_contents($file, "// hello\n");
+
+        try {
+            $out = $this->capture(
+                fn () => (new \Depage\Html\Html([], []))->includeJs('app', [$file]),
+            );
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertStringContainsString('<script src="' . $file . '?', $out);
+    }
+    // }}}
+
+    // {{{ testIncludeCss()
+    /**
+     * @brief testIncludeCss
+     *
+     * @return  void
+     */
+    public function testIncludeCss()
+    {
+        $file = tempnam(sys_get_temp_dir(), 'depage-includecss') . '.css';
+        file_put_contents($file, "a{}\n");
+
+        try {
+            $link = $this->capture(
+                fn () => (new \Depage\Html\Html([], []))->includeCss('app', [$file], 'screen'),
+            );
+
+            $inline = $this->capture(
+                fn () => (new \Depage\Html\Html([], []))->includeCss('app', [$file], 'screen', true),
+            );
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertStringContainsString('media="screen"', $link);
+        $this->assertStringContainsString('href="' . $file . '?', $link);
+
+        $this->assertStringContainsString('a{}', $inline);
+        $this->assertStringContainsString('<style type="text/css" media="screen">', $inline);
+    }
+    // }}}
 }
 
 /* vim:set ft=php sw=4 sts=4 fdm=marker et : */

@@ -280,15 +280,23 @@ class Html
      *
      * the files are cached under a name derived from their modification
      * times, so a changed file invalidates the cache automatically.
+     *
+     * depage/cache is used when it is installed, and the files are
+     * referenced directly when it is not.
      */
     public function includeJs($name, $files = [], $attr = "")
     {
         // get file-dependencies that are required from javascript header
         $files = $this->includeJsGetDependencies($files);
-        $mtimes = $this->getFileModTimes($files);
-        $identifier = "{$name}_" . sha1(serialize([$files, $mtimes])) . ".js";
 
-        if ($cache = \Depage\Cache\Cache::factory("js")) {
+        $cache = null;
+        if (class_exists('\Depage\Cache\Cache')) {
+            $mtimes = $this->getFileModTimes($files);
+            $identifier = "{$name}_" . sha1(serialize([$files, $mtimes])) . ".js";
+            $cache = \Depage\Cache\Cache::factory("js");
+        }
+
+        if ($cache) {
             $d = date("YmdHis", $cache->age($identifier));
             echo("<script src=\"" . $cache->getUrl($identifier) . "?$d\" $attr></script>\n");
         } else {
