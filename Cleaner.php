@@ -5,6 +5,8 @@ namespace Depage\Html;
 class Cleaner
 {
     public $dontCleanTags = [];
+    private $openTagPattern;
+    private $closeTagPattern;
 
     // {{{ constructor
     /*
@@ -13,10 +15,13 @@ class Cleaner
      */
     public function __construct()
     {
-        $this->dontCleanTags = implode("|<", [
+        $this->dontCleanTags = implode("|", [
             "pre",
             "textarea",
         ]);
+        // Build regex patterns with proper grouping
+        $this->openTagPattern = "/<(?!\/)(?:{$this->dontCleanTags})[ >\n\/]/";
+        $this->closeTagPattern = "/<\/(?:{$this->dontCleanTags})>/";
     }
     // }}}
 
@@ -37,7 +42,7 @@ class Cleaner
 
         foreach ($htmlLines as $i => $line) {
             // check for opening tags
-            if ($m = preg_match_all("/<{$this->dontCleanTags}/", $line, $matches)) {
+            if ($m = preg_match_all($this->openTagPattern, $line, $matches)) {
                 $dontClean += $m;
             }
 
@@ -48,7 +53,7 @@ class Cleaner
                 // trim line
                 $line = trim($line);
                 // replace multiple spaces with only one space
-                $line = preg_replace("/\"[^\"]*\"(*SKIP)(*FAIL)|'[^']*'(*SKIP)(*FAIL)|(\s|&#13;)+/u", " ", $line);
+                $line = preg_replace("/\"[^\"]*\"(*SKIP)(*FAIL)|'[^']*'(*SKIP)(*FAIL)|([ \t\n\r\f\v]+|&#13;)+/", " ", $line);
                 // throw away empty lines
                 if ($line != "") {
                     $html .= $line . "\n";
@@ -56,7 +61,7 @@ class Cleaner
             }
 
             // check for closing tags
-            if ($m = preg_match_all("/<\/{$this->dontCleanTags}/", $line, $matches)) {
+            if ($m = preg_match_all($this->closeTagPattern, $line, $matches)) {
                 $dontClean -= $m;
             }
         }
