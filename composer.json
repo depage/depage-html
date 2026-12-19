@@ -1,7 +1,6 @@
 {
     "name": "depage/html",
     "description": "depage-html is a very simple template library.",
-    "version": "1.5.0-beta.1",
     "type": "library",
     "keywords": [
         "html",
@@ -15,7 +14,7 @@
 
     "require": {
         "ext-mbstring": "*",
-        "depage/formatters": "dev-main",
+        "depage/formatters": "^1.0",
         "php": ">=8.3",
         "symfony/polyfill-php84": "^1.38"
     },
